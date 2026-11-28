@@ -1,0 +1,918 @@
+/* =====================================================
+   Tema: Hutan Pinus — siang berkabut, malam berkunang
+   ===================================================== */
+
+/* ===== Token warna & dasar ===== */
+
+:root {
+    --bg: #eef3e9;
+    --kertas: #fdfcf8;
+    --garis: #d9e4d7;
+    --tinta: #17301f;
+    --tinta-lembut: #4d6350;
+    --hijau: #1d5b3a;
+    --amber: #ffb703;
+    --merah: #d7263d;
+    --bayang: rgba(23, 48, 31, 0.16);
+    --badge-bg: #1d5b3a;
+    --badge-teks: #fdfcf8;
+    --tape: rgba(255, 199, 77, 0.42);
+}
+
+body.gelap {
+    --bg: #0a1710;
+    --kertas: #12241a;
+    --garis: #22392a;
+    --tinta: #e6f0e5;
+    --tinta-lembut: #a3b7a1;
+    --hijau: #7ee2a8;
+    --merah: #ff6b81;
+    --bayang: rgba(0, 0, 0, 0.55);
+    --badge-bg: #7ee2a8;
+    --badge-teks: #082015;
+    --tape: rgba(255, 199, 77, 0.26);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--tinta);
+    font-family: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+h1, h2 {
+    font-family: "Fraunces", Georgia, serif;
+    letter-spacing: -0.015em;
+}
+
+/* ===== Panggung hutan di header ===== */
+
+.hutan {
+    position: relative;
+    overflow: hidden;
+    min-height: clamp(430px, 72vh, 640px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Langit siang (lapisan bawah) */
+.hutan::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(180deg,
+        #0d3823 0%,
+        #2c6b45 42%,
+        #7fae8f 72%,
+        #cfe3d4 100%);
+    transition: opacity 0.6s ease;
+}
+
+/* Langit malam (lapisan atas, muncul saat mode malam) */
+.hutan::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: linear-gradient(180deg,
+        #030a06 0%,
+        #07150d 45%,
+        #0b2216 75%,
+        #0a1710 100%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+body.gelap .hutan::after {
+    opacity: 1;
+}
+
+/* Bintang, hanya terlihat malam */
+.bintang {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background-image:
+        radial-gradient(1.6px 1.6px at 12% 22%, #fff 48%, transparent 50%),
+        radial-gradient(1.2px 1.2px at 28% 12%, #fff 48%, transparent 50%),
+        radial-gradient(1.8px 1.8px at 44% 30%, #fff 48%, transparent 50%),
+        radial-gradient(1.1px 1.1px at 58% 8%, #fff 48%, transparent 50%),
+        radial-gradient(1.5px 1.5px at 71% 26%, #fff 48%, transparent 50%),
+        radial-gradient(1.2px 1.2px at 84% 14%, #fff 48%, transparent 50%),
+        radial-gradient(1.7px 1.7px at 92% 34%, #fff 48%, transparent 50%),
+        radial-gradient(1.1px 1.1px at 8% 52%, #fff 48%, transparent 50%),
+        radial-gradient(1.3px 1.3px at 35% 48%, #fff 48%, transparent 50%),
+        radial-gradient(1.2px 1.2px at 63% 52%, #fff 48%, transparent 50%),
+        radial-gradient(1.6px 1.6px at 78% 44%, #fff 48%, transparent 50%);
+}
+
+body.gelap .bintang {
+    opacity: 0.85;
+}
+
+/* Kanvas makhluk hutan: kupu-kupu (siang), kunang-kunang (malam), daun jatuh */
+#kunang {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Matahari di siang hari */
+.surya {
+    position: absolute;
+    top: -140px;
+    left: -140px;
+    width: 400px;
+    height: 400px;
+    z-index: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        rgba(255, 240, 180, 0.85),
+        rgba(255, 214, 112, 0.3) 45%,
+        transparent 70%);
+    opacity: 0.9;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    animation: bersinar 7s ease-in-out infinite;
+}
+
+body.gelap .surya {
+    opacity: 0;
+}
+
+@keyframes bersinar {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+}
+
+/* Dekorasi dasar hutan: semak, batu, jamur */
+.dekor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.dekor-semak {
+    fill: #16412a;
+    transition: fill 0.45s ease;
+}
+
+.dekor-batu {
+    fill: #8b9a8e;
+    opacity: 0.7;
+    transition: fill 0.45s ease;
+}
+
+.jamur-batang {
+    fill: #f3e8d4;
+    transition: fill 0.45s ease;
+}
+
+.jamur-cap {
+    fill: #c8574f;
+    transition: fill 0.45s ease;
+}
+
+.jamur-titik {
+    fill: #fdf6ea;
+    transition: fill 0.45s ease;
+}
+
+body.gelap .dekor-semak {
+    fill: #071a10;
+}
+
+body.gelap .dekor-batu {
+    fill: #1c2b21;
+}
+
+body.gelap .jamur-batang {
+    fill: #c9bda7;
+}
+
+body.gelap .jamur-cap {
+    fill: #7d3630;
+}
+
+body.gelap .jamur-titik {
+    fill: #e8dcc8;
+}
+
+/* Papan penunjuk kayu */
+.papan {
+    position: absolute;
+    right: 5%;
+    bottom: 6%;
+    width: 132px;
+    z-index: 2;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+
+.papan-tiang {
+    fill: #5d3e22;
+    transition: fill 0.45s ease;
+}
+
+.papan-plang {
+    fill: #9a6a3e;
+    transition: fill 0.45s ease;
+}
+
+.papan text {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 15px;
+    font-weight: 600;
+    fill: #f7eedd;
+    transition: fill 0.45s ease;
+}
+
+body.gelap .papan-tiang {
+    fill: #3a2714;
+}
+
+body.gelap .papan-plang {
+    fill: #5d3f24;
+}
+
+body.gelap .papan text {
+    fill: #cbbba0;
+}
+
+/* Api unggun: hanya menyala di malam hari */
+.unggun {
+    position: absolute;
+    left: 9%;
+    bottom: 15%;
+    width: 78px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+body.gelap .unggun {
+    opacity: 1;
+}
+
+.unggun-kayu {
+    fill: #4a3320;
+    transition: fill 0.45s ease;
+}
+
+.unggun-cahaya {
+    fill: rgba(255, 170, 60, 0.28);
+    animation: cahayaApi 2.6s ease-in-out infinite;
+}
+
+.unggun-nyala {
+    fill: #ff8c2e;
+    transform-origin: 40px 52px;
+    animation: nyalaApi 0.9s ease-in-out infinite alternate;
+}
+
+.unggun-inti {
+    fill: #ffd166;
+    transform-origin: 40px 49px;
+    animation: nyalaApi 0.7s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes nyalaApi {
+    from { transform: scaleY(1) scaleX(1); }
+    to   { transform: scaleY(1.12) scaleX(0.94); }
+}
+
+@keyframes cahayaApi {
+    0%, 100% { opacity: 0.75; transform: scale(1); }
+    50%      { opacity: 1;    transform: scale(1.08); }
+}
+
+/* Lapisan pohon dengan kedalaman berbeda */
+.layer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 2;
+    will-change: transform;
+    transition: fill 0.45s ease;
+}
+
+.layer-jauh {
+    height: 34%;
+    fill: #9cc0a8;
+    opacity: 0.6;
+}
+
+.layer-tengah {
+    height: 46%;
+    fill: #5d8a70;
+}
+
+.layer-dekat {
+    height: 58%;
+    fill: #1e4630;
+}
+
+body.gelap .layer-jauh {
+    fill: #0e2b1c;
+    opacity: 0.8;
+}
+
+body.gelap .layer-tengah {
+    fill: #0a2014;
+}
+
+body.gelap .layer-dekat {
+    fill: #05130b;
+}
+
+/* Kabut yang bergerak pelan di antara pohon */
+.kabut {
+    position: absolute;
+    left: -20%;
+    width: 140%;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center,
+        rgba(255, 255, 255, 0.28),
+        rgba(255, 255, 255, 0.08) 55%,
+        transparent 75%);
+    filter: blur(18px);
+    transition: opacity 0.6s ease;
+}
+
+.kabut-1 {
+    bottom: 8%;
+    height: 34%;
+    animation: kabutJalan 26s ease-in-out infinite alternate;
+}
+
+.kabut-2 {
+    bottom: 28%;
+    height: 22%;
+    opacity: 0.7;
+    animation: kabutJalan 19s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes kabutJalan {
+    from { transform: translateX(-6%); }
+    to   { transform: translateX(6%); }
+}
+
+body.gelap .kabut {
+    opacity: 0.3;
+}
+
+/* Foto/avatar profil di tengah hutan */
+.avatar,
+.foto-profil {
+    display: block;
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    object-fit: cover;
+    transition: transform 0.3s ease, border-color 0.45s ease;
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fdfcf8;
+    color: #1d5b3a;
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+}
+
+.avatar:hover,
+.foto-profil:hover {
+    transform: scale(1.05) rotate(-2deg);
+}
+
+body.gelap .avatar {
+    background: #12241a;
+    color: #7ee2a8;
+}
+
+body.gelap .avatar,
+body.gelap .foto-profil {
+    border-color: rgba(126, 226, 168, 0.6);
+}
+
+/* Teks judul di tengah hutan */
+.isi-header {
+    position: relative;
+    z-index: 4;
+    text-align: center;
+    padding: 0 20px 40px;
+    color: #f3faf4;
+}
+
+.isi-header h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 7vw, 4.3rem);
+    font-weight: 700;
+    line-height: 1.05;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.isi-header p {
+    margin: 14px 0 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    opacity: 0.92;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Tombol ganti tema */
+#tombol-tema {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    background: rgba(8, 26, 17, 0.35);
+    backdrop-filter: blur(6px);
+    color: #eaf6ec;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.15s ease;
+}
+
+#tombol-tema:hover {
+    background: rgba(8, 26, 17, 0.55);
+    transform: translateY(-1px);
+}
+
+#tombol-tema svg {
+    width: 18px;
+    height: 18px;
+}
+
+.ikon-bulan,
+.label-malam {
+    display: none;
+}
+
+body.gelap .ikon-matahari,
+body.gelap .label-siang {
+    display: none;
+}
+
+body.gelap .ikon-bulan {
+    display: inline-block;
+}
+
+body.gelap .label-malam {
+    display: inline;
+}
+
+/* Petunjuk gulir */
+.petunjuk-scroll {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    color: #f3faf4;
+    text-decoration: none;
+    animation: goyang 2.4s ease-in-out infinite;
+}
+
+.petunjuk-scroll svg {
+    width: 16px;
+    height: 16px;
+}
+
+@keyframes goyang {
+    0%, 100% { transform: translate(-50%, 0); }
+    50%      { transform: translate(-50%, 6px); }
+}
+
+/* ===== Isi utama ===== */
+
+main {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 46px 16px 10px;
+}
+
+/* Kartu bergaya lembar catatan yang ditempel */
+.kartu {
+    position: relative;
+    margin-bottom: 28px;
+    padding: 28px 26px 26px;
+    border: 1px solid var(--garis);
+    border-radius: 16px;
+    background-color: var(--kertas);
+    box-shadow: 0 20px 30px -26px var(--bayang);
+    transition: box-shadow 0.3s ease, background-color 0.45s ease,
+                border-color 0.45s ease, color 0.45s ease;
+}
+
+.kartu:hover {
+    box-shadow: 0 24px 34px -24px var(--bayang);
+}
+
+/* Selotip kertas di atas kartu */
+.kartu::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 84px;
+    height: 20px;
+    transform: translateX(-50%) rotate(-2.5deg);
+    background: var(--tape);
+    border: 1px solid rgba(214, 164, 26, 0.35);
+    border-radius: 2px;
+    transition: background 0.45s ease;
+}
+
+.kartu h2 {
+    margin: 0 0 12px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--hijau);
+    transition: color 0.45s ease;
+}
+
+.kartu p {
+    margin: 0.4em 0;
+    line-height: 1.75;
+}
+
+/* ===== Badge keahlian: papan penunjuk arah ===== */
+
+.badge-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    padding-top: 4px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 8px 26px 8px 16px;
+    background-color: var(--badge-bg);
+    color: var(--badge-teks);
+    font-weight: 800;
+    font-size: 0.95rem;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
+    transition: transform 0.2s ease, background-color 0.45s ease,
+                color 0.45s ease;
+}
+
+.badge:hover {
+    transform: translateX(5px);
+}
+
+/* ===== Section proyek ===== */
+
+.proyek {
+    padding: 18px 0;
+    border-top: 1px dashed var(--garis);
+    text-align: left;
+}
+
+.proyek:first-of-type {
+    border-top: none;
+    padding-top: 6px;
+}
+
+.proyek-kepala {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.proyek h3 {
+    margin: 0;
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--tinta);
+    transition: color 0.45s ease;
+}
+
+.proyek-status {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--hijau);
+    color: var(--kertas);
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.proyek-status.sedang {
+    background: transparent;
+    border: 1.5px dashed var(--hijau);
+    color: var(--hijau);
+}
+
+.proyek p {
+    margin: 8px 0 10px;
+    font-size: 0.95rem;
+    color: var(--tinta-lembut);
+    transition: color 0.45s ease;
+}
+
+.proyek-tag {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.proyek-tag span {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--badge-teks);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* ===== Form kontak ===== */
+
+label {
+    display: block;
+    margin-top: 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--hijau);
+    transition: color 0.45s ease;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 10px 2px;
+    margin-top: 4px;
+    border: none;
+    border-bottom: 2px solid var(--garis);
+    border-radius: 0;
+    background: transparent;
+    color: var(--tinta);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color 0.25s ease, color 0.45s ease;
+}
+
+input:focus,
+textarea:focus {
+    outline: none;
+    border-bottom-color: var(--hijau);
+    box-shadow: 0 8px 12px -10px rgba(29, 91, 58, 0.4);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--tinta-lembut);
+    opacity: 0.7;
+}
+
+/* Kolom kosong saat form dikirim */
+input.bermasalah,
+textarea.bermasalah {
+    border-bottom-color: var(--merah);
+    animation: getar 0.3s ease;
+}
+
+@keyframes getar {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    75%      { transform: translateX(6px); }
+}
+
+/* ===== Tombol ===== */
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.tombol-kirim {
+    margin-top: 22px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--amber);
+    color: #221a02;
+    font-size: 1rem;
+    font-weight: 800;
+    box-shadow: 0 10px 18px -12px rgba(242, 169, 0, 0.6);
+    transition: transform 0.15s ease, box-shadow 0.25s ease,
+                background-color 0.25s ease;
+}
+
+.tombol-kirim:hover {
+    background-color: #ffc533;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 22px -12px rgba(242, 169, 0, 0.75);
+}
+
+.tombol-kirim:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Tombol sapa: gaya garis */
+.sapa-blok {
+    text-align: center;
+    padding: 6px 0 40px;
+}
+
+.tombol-garis {
+    padding: 11px 26px;
+    border: 2px solid var(--hijau);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--hijau);
+    font-size: 1rem;
+    font-weight: 800;
+    transition: background-color 0.25s ease, color 0.25s ease,
+                transform 0.15s ease;
+}
+
+.tombol-garis:hover {
+    background-color: var(--hijau);
+    color: var(--kertas);
+    transform: translateY(-2px);
+}
+
+.tombol-garis:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* ===== Pesan-pesan ===== */
+
+#status-form {
+    margin: 14px 0 0;
+    font-weight: 700;
+}
+
+#status-form.salah {
+    color: var(--merah);
+}
+
+#status-form.sukses {
+    color: var(--hijau);
+}
+
+#pesan {
+    min-height: 26px;
+    margin: 14px 0 0;
+    font-weight: 700;
+    color: var(--hijau);
+}
+
+#pesan.muncul {
+    animation: naik 0.4s ease;
+}
+
+@keyframes naik {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Muncul saat scroll ===== */
+
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.reveal.tampil {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ===== Kaki halaman ===== */
+
+.kaki {
+    margin-top: 20px;
+    background: transparent;
+}
+
+.bukit {
+    display: block;
+    width: 100%;
+    height: 120px;
+    margin-bottom: -1px;
+}
+
+.kaki-isi {
+    background-color: #0f2a1c;
+    padding: 16px;
+    text-align: center;
+}
+
+.kaki-isi p {
+    margin: 0;
+    color: rgba(230, 240, 229, 0.75);
+    font-size: 0.9rem;
+}
+
+/* ===== Hormati pengguna yang tidak suka animasi ===== */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .petunjuk-scroll {
+        animation: none;
+    }
+
+    .surya {
+        animation: none;
+    }
+
+    .kabut {
+        animation: none;
+    }
+
+    .unggun-cahaya,
+    .unggun-nyala,
+    .unggun-inti {
+        animation: none;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    input.bermasalah,
+    textarea.bermasalah,
+    #pesan.muncul {
+        animation: none;
+    }
+}
+
+/* ===== Layar kecil ===== */
+
+@media (max-width: 480px) {
+    .kartu {
+        padding: 24px 18px 20px;
+    }
+
+    .isi-header h1 {
+        font-size: 2.4rem;
+    }
+
+    .papan {
+        width: 96px;
+        right: 3%;
+        bottom: 6%;
+    }
+}
